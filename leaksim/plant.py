@@ -26,9 +26,15 @@ class Plant:
             hp.pump_shutoff *= 1 + rng.normal(0, u["pump_shutoff_sigma_pct"] / 100)
             hp.roughness *= float(np.exp(rng.normal(0, u["roughness_log_sigma"])))
             hp.valve_kv_max *= 1 + rng.normal(0, u["valve_kv_sigma_pct"] / 100)
+            hp.valve_rangeability *= 1 + rng.normal(0, u["valve_rangeability_sigma_pct"] / 100)
             self.valve_offset = rng.normal(0, u["valve_position_offset_sigma_pct"] / 100)
+            self.valve_repeat = u["valve_repeatability_pct"] / 100
         else:
             self.valve_offset = 0.0
+            self.valve_repeat = 0.0
+        self.rng = rng
+        self.last_valve_cmd = None
+        self.move_err = 0.0
         self.hp = hp
         p = cfg["pump"]
         self.tau_up, self.tau_down = p["spinup_tau_s"], p["coastdown_tau_s"]
@@ -63,7 +69,10 @@ class Plant:
         for i in range(n):
             tgt = pump_cmd[i]
             s += (a_up if tgt > s else a_dn) * (tgt - s)
-            vt = np.clip(valve_cmd[i] + self.valve_offset, 0.0, 1.0)
+            if self.last_valve_cmd is not None and valve_cmd[i] != self.last_valve_cmd:
+                self.move_err = self.rng.normal(0, self.valve_repeat)
+            self.last_valve_cmd = valve_cmd[i]
+            vt = np.clip(valve_cmd[i] + self.valve_offset + self.move_err, 0.0, 1.0)
             v += np.clip(vt - v, -self.slew, self.slew)
             speed[i], valve[i] = s, v
         self.speed, self.valve = s, v

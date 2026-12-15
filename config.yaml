@@ -68,6 +68,8 @@ plant_uncertainty:            # per-run "as-built" deviation from nominal model
   roughness_log_sigma: 0.3
   valve_kv_sigma_pct: 3.0
   valve_position_offset_sigma_pct: 1.0
+  valve_rangeability_sigma_pct: 10.0   # characteristic shape error (not a pure scale)
+  valve_repeatability_pct: 0.5         # new random position error on every move
 
 scenarios:
   seed: 20261215
