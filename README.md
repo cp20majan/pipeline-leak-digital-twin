@@ -24,3 +24,8 @@ python scripts/train_evaluate.py          # results/RESULTS.md, results/metrics.
 See [`results/RESULTS.md`](results/RESULTS.md). On simulated data, the ML model and
 the threshold baseline are statistically indistinguishable on the test split. Leaks that
 begin during the blind window after an operating change are the main failure mode for both.
+
+Stage 3 (dashboard) is complete: a static SCADA-style page in [`docs/`](docs/)
+that runs the simulator and both detectors in the browser. To serve it on GitHub
+Pages, go to Settings → Pages and set *Deploy from a branch*, `main`, folder `/docs`.
+Locally: `cd docs && python -m http.server` and open http://localhost:8000.

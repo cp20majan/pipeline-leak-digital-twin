@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leak Detection HMI - Simulated Test Rig</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="title">LEAK DETECTION HMI <span class="sub">Water test rig 1</span></div>
+  <div class="sim-badge" title="No physical hardware is connected. Every value on this page is produced by a simulator running in your browser.">SIMULATED DATA</div>
+  <div class="hdr-right">
+    <span>Sim time <b id="clock">0.0 s</b></span>
+    <label>Speed
+      <select id="speed">
+        <option value="1">1x</option><option value="5" selected>5x</option>
+        <option value="20">20x</option><option value="0">Pause</option>
+      </select>
+    </label>
+    <span>Rig seed <b id="seed">-</b></span>
+  </div>
+</header>
+
+<main>
+  <section class="panel mimic">
+    <h2>Process overview</h2>
+    <svg id="mimic" viewBox="0 0 760 250" role="img" aria-label="Process mimic: tank, pump, pipe with pressure transmitters and flowmeter, outlet valve">
+      <rect x="20" y="120" width="70" height="90" class="tank"/>
+      <text x="55" y="230" class="lbl" text-anchor="middle">TANK</text>
+      <line x1="90" y1="190" x2="130" y2="190" class="pipe"/>
+      <circle id="pump" cx="150" cy="190" r="20" class="pump"/>
+      <path d="M140 180 L165 190 L140 200 Z" class="pump-arrow"/>
+      <text x="150" y="232" class="lbl" text-anchor="middle">P-101</text>
+      <line x1="170" y1="190" x2="200" y2="190" class="pipe"/>
+      <line x1="200" y1="190" x2="200" y2="80" class="pipe" id="pipe-up"/>
+      <line x1="200" y1="80" x2="640" y2="80" class="pipe" id="pipe-main"/>
+      <line x1="640" y1="80" x2="640" y2="190" class="pipe"/>
+      <line x1="640" y1="190" x2="90" y2="190" class="pipe return" />
+      <!-- instruments -->
+      <g transform="translate(230,80)"><line x1="0" y1="0" x2="0" y2="-28" class="tap"/><circle cx="0" cy="-42" r="14" class="inst"/><text x="0" y="-38" class="inst-t" text-anchor="middle">PT1</text></g>
+      <g transform="translate(340,80)"><line x1="0" y1="0" x2="0" y2="-28" class="tap"/><circle cx="0" cy="-42" r="14" class="inst"/><text x="0" y="-38" class="inst-t" text-anchor="middle">FT</text></g>
+      <g transform="translate(600,80)"><line x1="0" y1="0" x2="0" y2="-28" class="tap"/><circle cx="0" cy="-42" r="14" class="inst"/><text x="0" y="-38" class="inst-t" text-anchor="middle">PT2</text></g>
+      <text x="230" y="20" class="val" text-anchor="middle" id="v-pt1">-- psi</text>
+      <text x="340" y="20" class="val" text-anchor="middle" id="v-ft">-- L/min</text>
+      <text x="600" y="20" class="val" text-anchor="middle" id="v-pt2">-- psi</text>
+      <!-- valve -->
+      <g transform="translate(640,135)">
+        <path d="M-12 -14 L12 -14 L-12 14 L12 14 Z" class="valve" transform="rotate(90)"/>
+        <text x="20" y="5" class="val" id="v-valve">--%</text>
+        <text x="20" y="22" class="lbl">XV-201</text>
+      </g>
+      <!-- leak marker -->
+      <g id="leak-marker" style="display:none">
+        <circle cx="0" cy="80" r="9" class="leak"/>
+        <path d="M0 92 q -6 14 0 24 q 6 -10 0 -24" class="drip"/>
+        <text x="0" y="132" class="leak-t" text-anchor="middle" id="leak-label">LEAK</text>
+      </g>
+      <text x="520" y="70" class="lbl" text-anchor="middle">50 m, 3/4" line</text>
+      <text x="150" y="160" class="state" text-anchor="middle" id="v-pump">STOPPED</text>
+    </svg>
+  </section>
+
+  <section class="panel controls">
+    <h2>Operator controls</h2>
+    <div class="row">
+      <button id="btn-start" class="btn ok">START PUMP</button>
+      <button id="btn-stop" class="btn">STOP PUMP</button>
+    </div>
+    <div class="row">
+      <label for="valve-sp">Valve SP</label>
+      <input type="range" id="valve-sp" min="35" max="90" step="1" value="60">
+      <output id="valve-sp-out">60%</output>
+      <button id="btn-valve" class="btn">APPLY</button>
+    </div>
+    <h3>Test: leak injection</h3>
+    <div class="row">
+      <label for="leak-size">Orifice</label>
+      <select id="leak-size">
+        <option>0.3</option><option>0.5</option><option>0.75</option><option>1.0</option>
+        <option selected>1.5</option><option>2.0</option><option>3.0</option>
+      </select><span>mm</span>
+      <label for="leak-pos">at</label>
+      <input type="range" id="leak-pos" min="2" max="48" step="1" value="30">
+      <output id="leak-pos-out">30 m</output>
+    </div>
+    <div class="row">
+      <button id="btn-leak" class="btn danger">INJECT LEAK</button>
+      <button id="btn-repair" class="btn">REPAIR LEAK</button>
+      <button id="btn-reset" class="btn">NEW RIG</button>
+    </div>
+    <p class="hint">Detectors need ~25 s after pump start or a valve move to settle and capture a reference.
+      A leak injected inside that window is the hardest case (see README).</p>
+    <div id="leak-info" class="leak-info"></div>
+  </section>
+
+  <section class="panel detectors">
+    <h2>Leak detectors</h2>
+    <table class="det">
+      <tr><th>State</th><td id="d-state">-</td></tr>
+      <tr><th>Commissioning cal.</th><td id="d-cal">-</td></tr>
+      <tr><th>Reference (PT2 / FT)</th><td id="d-ref">-</td></tr>
+      <tr><th>&Delta;FT / &Delta;PT2</th><td id="d-dev">-</td></tr>
+    </table>
+    <div class="lamps">
+      <div class="lamp" id="lamp-base"><span></span>THRESHOLD</div>
+      <div class="lamp" id="lamp-ml"><span></span>ML MODEL</div>
+    </div>
+    <div class="pbar-wrap">
+      <div class="pbar-lbl">ML leak probability <b id="d-prob">0.00</b></div>
+      <div class="pbar"><div id="pbar-fill"></div><div id="pbar-thr"></div></div>
+    </div>
+  </section>
+
+  <section class="panel trends">
+    <h2>Trends
+      <span class="trend-ctl">window
+        <select id="trend-win"><option value="60">60 s</option><option value="180" selected>180 s</option><option value="600">600 s</option></select>
+      </span>
+    </h2>
+    <canvas id="trend1" height="230"></canvas>
+    <canvas id="trend2" height="110"></canvas>
+    <div class="legend">
+      <span class="k pt1"></span>PT1 psi <span class="k pt2"></span>PT2 psi <span class="k ft"></span>FT L/min (right axis)
+      &nbsp;|&nbsp; <span class="k prob"></span>ML probability <span class="k thr"></span>threshold
+      <span class="k truth"></span>leak actually present (simulation ground truth)
+    </div>
+  </section>
+
+  <section class="panel alarms">
+    <h2>Alarm summary <button id="btn-ackall" class="btn small">ACK ALL</button></h2>
+    <table class="alarm-tbl">
+      <thead><tr><th>Time</th><th>Tag</th><th>Description</th><th>Pri</th><th>State</th><th></th></tr></thead>
+      <tbody id="alarm-body"></tbody>
+    </table>
+    <h3>Event journal</h3>
+    <ol id="journal" class="journal"></ol>
+  </section>
+</main>
+
+<footer>
+  All values are produced by a physics-based simulator running in this page; detectors were trained and evaluated
+  on simulated runs only. Not validated on hardware. Source and results:
+  <a href="https://github.com/cp20majan/pipeline-leak-digital-twin">github.com/cp20majan/pipeline-leak-digital-twin</a>
+</footer>
+
+<script src="js/sim.js"></script>
+<script src="js/detect.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

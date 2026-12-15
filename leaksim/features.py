@@ -60,10 +60,16 @@ def nominal_prediction(valve_pct: np.ndarray, hp: HydraulicParams):
 
 
 def _trailing_mean(x: np.ndarray, n: int) -> np.ndarray:
-    c = np.concatenate([[0.0], np.cumsum(x)])
-    idx = np.arange(1, len(x) + 1)
-    lo = np.maximum(0, idx - n)
-    return (c[idx] - c[lo]) / (idx - lo)
+    """Trailing mean over up to n samples. Summed oldest-to-newest with plain
+    float adds (not cumsum) so the browser port can reproduce it bit-for-bit;
+    measured values are quantised and often sit exactly on tree split points."""
+    m = len(x)
+    pad = np.concatenate([np.zeros(n - 1), x])
+    acc = np.zeros(m)
+    for j in range(n):
+        acc = acc + pad[j:j + m]
+    cnt = np.minimum(np.arange(1, m + 1), n)
+    return acc / cnt
 
 
 def run_features(run: pd.DataFrame, cfg: dict, hp: HydraulicParams | None = None) -> pd.DataFrame:

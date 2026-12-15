@@ -8,7 +8,7 @@
     "valve_psi": 2.5,
     "fric_psi": 0.5
   },
-  "ml_threshold": 0.99,
+  "ml_threshold": 0.98,
   "val": {
     "baseline": {
       "runs": 40,
@@ -75,8 +75,8 @@
       "pump_running_hours": 6.376583333333333,
       "false_alarms_per_hour": 0.0,
       "runs_with_false_alarm": 0,
-      "delay_median_s": 5.300000000000011,
-      "delay_p90_s": 9.639999999999919,
+      "delay_median_s": 5.0,
+      "delay_p90_s": 9.279999999999927,
       "smallest_detected_mm": 0.4024273706964726
     }
   },
@@ -130,27 +130,27 @@
     "ml": {
       "runs": 100,
       "leak_runs": 72,
-      "detected": 56,
+      "detected": 58,
       "precision": 1.0,
-      "recall": 0.7777777777777778,
-      "f1": 0.8750000000000001,
+      "recall": 0.8055555555555556,
+      "f1": 0.8923076923076924,
       "precision_ci95": [
-        0.9358038555118846,
-        1.0
+        0.9378800031047062,
+        0.9999999999999999
       ],
       "recall_ci95": [
-        0.6690882726433144,
-        0.8583267607947987
+        0.6996702472161007,
+        0.8804862895658236
       ],
       "false_alarms": 0,
       "pump_running_hours": 16.03772222222222,
       "false_alarms_per_hour": 0.0,
       "runs_with_false_alarm": 0,
-      "delay_median_s": 4.950000000000003,
-      "delay_p90_s": 10.650000000000006,
+      "delay_median_s": 4.900000000000006,
+      "delay_p90_s": 10.739999999999998,
       "smallest_detected_mm": 0.3332704201182136,
-      "sample_roc_auc": 0.9103541721550822,
-      "sample_avg_precision": 0.8975589999944562
+      "sample_roc_auc": 0.9058063878077458,
+      "sample_avg_precision": 0.8950768039382501
     }
   },
   "sweep": {
@@ -391,25 +391,25 @@
     "ml": {
       "runs": 160,
       "leak_runs": 160,
-      "detected": 111,
-      "precision": 0.9823008849557522,
-      "recall": 0.69375,
-      "f1": 0.8131868131868131,
+      "detected": 115,
+      "precision": 0.9426229508196722,
+      "recall": 0.71875,
+      "f1": 0.8156028368794326,
       "precision_ci95": [
-        0.9377540468123469,
-        0.9951328701761231
+        0.8862898495496278,
+        0.9719319149543201
       ],
       "recall_ci95": [
-        0.6184807837409062,
-        0.759933489557206
+        0.644584094736341,
+        0.7826578267292696
       ],
-      "false_alarms": 2,
+      "false_alarms": 7,
       "pump_running_hours": 25.67261111111111,
-      "false_alarms_per_hour": 0.07790403521262391,
-      "runs_with_false_alarm": 1,
-      "delay_median_s": 5.0,
-      "delay_p90_s": 12.199999999999989,
-      "smallest_detected_mm": 0.4,
+      "false_alarms_per_hour": 0.2726641232441837,
+      "runs_with_false_alarm": 4,
+      "delay_median_s": 4.900000000000091,
+      "delay_p90_s": 13.959999999999969,
+      "smallest_detected_mm": 0.3,
       "smallest_detectable_mm": 0.75,
       "smallest_detectable_recall_target": 0.9,
       "smallest_detectable_leak_pct_of_flow": 1.357424335569975,
@@ -418,35 +418,35 @@
         {
           "leak_diameter_mm": 0.3,
           "runs": 20,
-          "recall": 0.0,
-          "recall_ci_lo": 0.0,
-          "recall_ci_hi": 0.16113012549493322,
-          "median_delay_s": NaN,
+          "recall": 0.05,
+          "recall_ci_lo": 0.008881219432873136,
+          "recall_ci_hi": 0.23613589351256675,
+          "median_delay_s": 6.300000000000011,
           "median_leak_pct_of_flow": 0.195468586677015,
           "median_leak_lpm": 0.0645926975897261,
-          "false_alarms": 0
+          "false_alarms": 2
         },
         {
           "leak_diameter_mm": 0.4,
           "runs": 20,
-          "recall": 0.15,
-          "recall_ci_lo": 0.05236779195949584,
-          "recall_ci_hi": 0.36042329588695743,
-          "median_delay_s": 13.89999999999992,
+          "recall": 0.25,
+          "recall_ci_lo": 0.11186005278940309,
+          "recall_ci_hi": 0.4687050099580636,
+          "median_delay_s": 28.400000000000034,
           "median_leak_pct_of_flow": 0.35764381156223496,
           "median_leak_lpm": 0.11772376028735655,
-          "false_alarms": 0
+          "false_alarms": 1
         },
         {
           "leak_diameter_mm": 0.5,
           "runs": 20,
-          "recall": 0.65,
-          "recall_ci_lo": 0.43285051021946463,
-          "recall_ci_hi": 0.8188104521320554,
-          "median_delay_s": 7.799999999999997,
+          "recall": 0.7,
+          "recall_ci_lo": 0.4810232237710206,
+          "recall_ci_hi": 0.854524726031006,
+          "median_delay_s": 9.549999999999997,
           "median_leak_pct_of_flow": 0.69528862475909,
           "median_leak_lpm": 0.19617447259228415,
-          "false_alarms": 2
+          "false_alarms": 3
         },
         {
           "leak_diameter_mm": 0.75,
@@ -454,10 +454,10 @@
           "recall": 0.9,
           "recall_ci_lo": 0.6989617935882066,
           "recall_ci_hi": 0.9721341060158468,
-          "median_delay_s": 5.5,
+          "median_delay_s": 5.249999999999986,
           "median_leak_pct_of_flow": 1.357424335569975,
           "median_leak_lpm": 0.4234550741274503,
-          "false_alarms": 0
+          "false_alarms": 1
         },
         {
           "leak_diameter_mm": 1.0,
@@ -465,7 +465,7 @@
           "recall": 0.95,
           "recall_ci_lo": 0.7638641064874331,
           "recall_ci_hi": 0.9911187805671268,
-          "median_delay_s": 6.400000000000006,
+          "median_delay_s": 6.299999999999997,
           "median_leak_pct_of_flow": 2.065130666119205,
           "median_leak_lpm": 0.7234737383696281,
           "false_alarms": 0
@@ -487,7 +487,7 @@
           "recall": 1.0,
           "recall_ci_lo": 0.8388698745050667,
           "recall_ci_hi": 1.0,
-          "median_delay_s": 4.249999999999993,
+          "median_delay_s": 4.199999999999996,
           "median_leak_pct_of_flow": 10.472007935371156,
           "median_leak_lpm": 3.052576616682659,
           "false_alarms": 0
@@ -498,7 +498,7 @@
           "recall": 1.0,
           "recall_ci_lo": 0.8388698745050667,
           "recall_ci_hi": 1.0,
-          "median_delay_s": 3.7999999999999474,
+          "median_delay_s": 3.7499999999999716,
           "median_leak_pct_of_flow": 20.69904989635516,
           "median_leak_lpm": 6.646233715043287,
           "false_alarms": 0
