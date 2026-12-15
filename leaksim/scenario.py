@@ -64,11 +64,13 @@ def random_scenario(cfg: dict, run_id: int, seed: int,
     t_start = rng.uniform(*s["pump_start_s"])
     pump = [(0.0, 0), (t_start, 1)]
     if rng.random() < s["pump_cycle_probability"]:
-        t_stop = rng.uniform(120.0, dur - 120.0)
+        lo, hi = (120.0, dur - 120.0) if dur >= 300 else (0.3 * dur, 0.6 * dur)
+        t_stop = rng.uniform(lo, hi)
         pump += [(t_stop, 0), (t_stop + rng.uniform(*s["pump_off_duration_s"]), 1)]
     valve = [(0.0, float(rng.uniform(*s["valve_initial_pct"])))]
     for _ in range(rng.poisson(s["valve_changes_mean"])):
-        valve.append((float(rng.uniform(30.0, dur - 30.0)), float(rng.uniform(*s["valve_range_pct"]))))
+        lo, hi = (30.0, dur - 30.0) if dur >= 120 else (0.25 * dur, 0.75 * dur)
+        valve.append((float(rng.uniform(lo, hi)), float(rng.uniform(*s["valve_range_pct"]))))
     leak = None
     has_leak = (force_leak_mm is not None) or (not force_no_leak and rng.random() < s["leak_probability"])
     # always consume the same random numbers so non-leak fields don't depend on the leak draw
