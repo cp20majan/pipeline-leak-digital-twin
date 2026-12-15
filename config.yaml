@@ -1,0 +1,110 @@
+# ---------------------------------------------------------------------------
+# Pipeline leak detection simulator - single source of configuration.
+#
+# EVERYTHING HERE DESCRIBES A *SIMULATED* TEST RIG. No values were measured
+# on real hardware. Numbers are chosen to be plausible for a small bench rig
+# (one centrifugal booster pump, ~50 m of 3/4" pipe, one outlet valve).
+#
+# The dashboard (docs/) reads docs/config.json, which is generated from this
+# file by `python scripts/export_web.py`. Do not edit config.json by hand.
+# ---------------------------------------------------------------------------
+
+sim:
+  sample_rate_hz: 10          # PLC / logger scan rate
+  run_duration_s: 600         # length of one simulated run
+
+fluid:
+  density_kg_m3: 998.0
+  viscosity_pa_s: 1.0e-3      # water at ~20 C
+
+pipe:
+  length_m: 50.0              # PT1 at x=0 (pump discharge), PT2 at x=L
+  inner_diameter_m: 0.0209    # 3/4" schedule 40 PVC
+  roughness_m: 1.5e-6
+
+pump:
+  shutoff_pressure_psi: 70.0  # discharge pressure at zero flow, full speed
+  rated_flow_lpm: 30.0        # point on the curve used to fit the quadratic
+  rated_pressure_psi: 55.0
+  spinup_tau_s: 0.8           # first-order speed response on start
+  coastdown_tau_s: 2.0        # first-order speed response on stop
+  running_speed_threshold: 0.9   # run-feedback contact closes above this speed
+
+valve:                        # equal-percentage outlet control valve
+  kv_max_lpm_per_sqrt_psi: 17.4  # flow at 100% open for 1 psi drop
+  rangeability: 30.0
+  slew_pct_per_s: 10.0        # motorised actuator speed
+
+hydraulics:
+  lag_tau_s: 0.2              # lumped fluid inertia / compliance lag
+
+leak:
+  discharge_coefficient: 0.61 # sharp-edged orifice
+
+sensors:
+  pressure:                   # ratiometric 0.5-4.5 V transducer, 0-150 psi
+    range_psi: 150.0
+    v_zero: 0.5
+    v_span: 4.0
+    supply_v: 5.0
+    offset_sigma_pct_fs: 0.125   # per-run calibration offset (accuracy ~ +/-0.25% FS)
+    gain_sigma_pct: 0.1          # per-run span error
+    noise_sigma_pct_fs: 0.05     # white electrical noise
+    pulsation_sigma_psi: 0.15    # pump pulsation at full speed (scales with speed^2)
+    drift_sigma_psi_per_h: 0.3   # per-run linear drift rate
+  adc:                        # ADS1115
+    bits: 16
+    pga_fsr_v: 6.144          # +/-6.144 V range -> 187.5 uV/LSB
+    noise_lsb: 1.0
+  flow:                       # hall-effect pulse flowmeter
+    k_factor_pulses_per_l: 450.0
+    gate_s: 1.0               # pulses counted over a sliding 1 s window
+    gain_sigma_pct: 1.0       # per-run meter factor error
+    repeatability_pct: 0.5
+    low_flow_cutoff_lpm: 1.0  # rotor stalls below this
+
+plant_uncertainty:            # per-run "as-built" deviation from nominal model
+  pump_shutoff_sigma_pct: 2.0
+  roughness_log_sigma: 0.3
+  valve_kv_sigma_pct: 3.0
+  valve_position_offset_sigma_pct: 1.0
+
+scenarios:
+  seed: 20261215
+  n_train: 140
+  n_val: 40
+  n_test: 100
+  pump_start_s: [2.0, 10.0]
+  pump_cycle_probability: 0.3     # chance of one stop/restart during a run
+  pump_off_duration_s: [20.0, 60.0]
+  valve_initial_pct: [40.0, 80.0]
+  valve_changes_mean: 2.0         # Poisson mean of setpoint changes per run
+  valve_range_pct: [35.0, 90.0]
+  leak_probability: 0.6
+  leak_diameter_mm: [0.3, 3.0]    # log-uniform
+  leak_position_frac: [0.05, 0.95]
+  leak_onset_s: [60.0, 540.0]
+  leak_ramp_s: [0.0, 10.0]        # 0 = sudden, 10 = gradual opening
+
+detection:
+  smoothing_s: 2.0          # rolling mean on all measurements
+  settle_s: 15.0            # blind time after pump start / valve move
+  reference_window_s: 10.0  # baseline reference captured over this window
+  persistence_s: 3.0        # condition must hold this long to raise an alarm
+  train_subsample: 5        # use every Nth sample for ML training
+  ml:
+    max_iter: 300
+    learning_rate: 0.05
+    max_leaf_nodes: 31
+    min_samples_leaf: 100
+    l2_regularization: 1.0
+  sensitivity_sweep:        # dedicated unseen runs for smallest-detectable-leak
+    seed: 777
+    diameters_mm: [0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+    runs_per_size: 20
+    recall_target: 0.9
+
+modbus:
+  host: 0.0.0.0
+  port: 5020                # 502 needs root; Ignition can use any port
+  unit_id: 1
