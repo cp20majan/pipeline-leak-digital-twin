@@ -29,3 +29,6 @@ Stage 3 (dashboard) is complete: a static SCADA-style page in [`docs/`](docs/)
 that runs the simulator and both detectors in the browser. To serve it on GitHub
 Pages, go to Settings → Pages and set *Deploy from a branch*, `main`, folder `/docs`.
 Locally: `cd docs && python -m http.server` and open http://localhost:8000.
+
+Stage 4 (Modbus TCP) is complete: `python -m leaksim.modbus_server` serves the live
+simulated rig on port 5020. The tag map is in [`docs/modbus_tag_map.md`](docs/modbus_tag_map.md).
